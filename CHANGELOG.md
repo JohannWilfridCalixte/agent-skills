@@ -15,6 +15,11 @@
 - Step keys `write`, `plan`; an unknown step key exits 1.
 - Sessions: in the Claude desktop app, long steps (`implement`, `review.*`, `plan`, `write`, `tickets`) run as separate app sessions (`mcp__ccd_session__start_session`), reporting through `put reports/{agent}.md`; else subagents as before. `hook spawn` checks session starts like `Agent` spawns (`hooks/claude.json` matcher widened). `hook subagent-stop` does not cover sessions.
 
+### Fixed
+
+- `agentic-implement` no longer advertises the never-implemented `--override-escalations` flag; escalation overrides go through Resume step 0.
+- `agentic-babysit-pr` runs `agentic.ts merge` only after the user's explicit yes (it was autonomous, against `playbook.md` and the README).
+
 ## 4.0.0 - 2026-11-08
 
 ### Breaking

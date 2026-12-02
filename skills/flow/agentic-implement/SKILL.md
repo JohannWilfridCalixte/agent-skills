@@ -1,7 +1,7 @@
 ---
 name: agentic-implement
 description: Build a work item's tickets, plan tasks or review fix list into committed, green code, one commit per unit. Use when plan.md, tickets or a reviews/{n}-fix.md fix list are ready to build.
-argument-hint: "<slug | path/to/plan.md | path/to/reviews/{n}-fix.md> [--override-escalations]"
+argument-hint: "<slug | path/to/plan.md | path/to/reviews/{n}-fix.md>"
 ---
 
 # Implement

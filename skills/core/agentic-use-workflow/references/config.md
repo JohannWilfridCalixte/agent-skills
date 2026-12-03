@@ -44,7 +44,7 @@ Project wins (`agentic.ts step` applies this merge). `steps` merges per harness 
 | `knowledge.root` | string | `docs` | Knowledge base folder (agentic-use-knowledge), relative to the repo root |
 | `profiles` | `{name, detect?, skills}[]` | built-ins below | Added to the built-ins; same `name` overrides one. `detect`: files/globs at project root. `skills`: codestyle skill names |
 | `selectedProfiles` | string[] | `[]` | Profile names in use. Empty → every profile whose `detect` matches |
-| `reviewers` | string[] | see below | Fallback only, used when `.agentic/review-gates.json` is absent (`review eligible` decides otherwise). Skill names; one session or subagent per entry, step key `review.<name>` |
+| `reviewers` | string[] | see below | Fallback only, used when `.agentic/review-gates.json` is absent (`review eligible` decides otherwise); set in neither file → the default set below. PR-review mode reads both project files from the PR base. Skill names; one session or subagent per entry, step key `review.<name>` |
 | `verify` | string | none | Green-gate command, run by `agentic.ts gate` via `sh -c` at HEAD in the cwd checkout. Absent → `gate` exits 1 |
 | `steps` | `{harness: {stepKey: {model?, effort?}}}` | `{}` | Harness keys: `cursor`, `claude`, `codex` |
 | `limits` | `{limitKey: number}` | see below | Flat dotted keys |

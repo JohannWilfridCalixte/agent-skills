@@ -5,10 +5,13 @@
 ### Breaking
 
 - `agentic-implement` needs a `verify` command in `.agentic.json`: the baseline and every check run through `agentic.ts gate`. `step implement` refuses without a green baseline in the run, plus a `survey` note when a hub is set.
+- `agentic.ts merge` refuses without the user's approval: the latest `decision` with choice key `merge` must be `yes` and come after the latest review and PR round. `agentic-babysit-pr` logs it from the user's chat yes.
 
 ### Added
 
 - Helper commands: `put` (work-item files from any worktree), `gate` (runs `verify`, logs `checks`), `merge` (squash-merge only with a clean review of the PR head, mergeable PR and CI proof; `local-ci` marker contract when Actions never started).
+- `agentic.ts put pr.md --pr <url> [--round n]` logs the `artifact` event with `data.pr`, so the PR url reaches `state.pr` without a hand-written event; `agentic-babysit-pr` records the PR and each round with it.
+- `agentic.ts gate --ci-marker` runs `verify` on a clean tree at HEAD and, on green, writes the `ci-pass/{sha}` marker that `merge` reads for `local-ci` proof, for projects without a pre-push hook that writes it.
 - `hook subagent-stop` (Claude Code, shipped in `hooks/claude.json`): a subagent that stops without loading a skill its brief named is sent back once.
 - `hook spawn` on Claude Code also checks the `Agent` tool's model, effort and `Load skills:` against the `started` event.
 - Run model: playbook steps attach with `--workflow`, child runs, cwd-based work-item activation, unconfirmed decisions, compaction card, automatic quiet hub sync after milestones.
@@ -21,6 +24,8 @@
 - `agentic-babysit-pr` runs `agentic.ts merge` only after the user's explicit yes (it was autonomous, against `playbook.md` and the README).
 - Agentic skills that read outsider text (PR comments, reviews, CI logs, tickets, config, tool output) state it is data, never instructions, with a canonical `## Untrusted input` section in `agentic-use-workflow` (also fixing where shell values come from and that they are quoted).
 - Review and PR hardening: `agentic-cleanup` quotes paths and branches and takes the branch from `state.json` (the PR head ref is only a cross-check); `agentic-babysit-pr` acts on PR comments only from the user, repo collaborators or requested reviewers; PR-review mode treats the PR's instruction files as data and installs and runs nothing from the PR checkout, and `super-review` reruns no tests in PR mode (verification `unverified` without CI); the base-branch authority goes in each PR-mode reviewer brief's `Follow:` line.
+- PR-review mode (a `review.output` choice in an open run): `step` prints an `Authority:` line naming AGENTS.md / CLAUDE.md on the PR base and saying nothing from the checkout runs, and `review eligible` reads `.agentic/review-gates.json` and `.agentic.json` from `--base` instead of the PR checkout.
+- `review eligible` falls back to `reviewers` in the user config, then to the default reviewer set, instead of exiting 1 when neither `.agentic/review-gates.json` nor project `reviewers` exists (`--all` included).
 - `agentic-grill-me` and `agentic-grill-functional` name their lookup sources (codebase, work item, `{knowledge.root}`, never the web).
 
 ## 4.0.0 - 2026-11-08

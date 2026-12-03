@@ -50,7 +50,7 @@ The project file wins. `steps` merges per harness and step key, and `limits` mer
 | `commitWork` | `false` | `false` keeps `output` out of git (gitignore it) |
 | `worktrees` | `../{repo}-worktrees` | Root for worktrees, relative to the main checkout. `{repo}` is that checkout's folder name |
 | `knowledge.root` | `docs` | Knowledge base folder (ADRs, principles, glossary, product, RFCs), relative to the repo root. Read and written by `agentic-use-knowledge` |
-| `reviewers` | see [Reviewers](#reviewers) | Fallback only, used when `.agentic/review-gates.json` is absent (see [Review gates](#review-gates)). Skill names; one review session or subagent runs per entry, step key `review.<name>` |
+| `reviewers` | see [Reviewers](#reviewers) | Fallback only, used when `.agentic/review-gates.json` is absent (see [Review gates](#review-gates)). Set in neither file → the default set. Skill names; one review session or subagent runs per entry, step key `review.<name>` |
 | `profiles` | built-ins | `{name, detect?, skills}[]`, added to the built-ins. Stack → codestyle skills. `detect` is a list of files or globs at the project root |
 | `selectedProfiles` | `[]` | Profiles in use. When empty, every profile whose `detect` matches is used |
 | `verify` | none | Your project's green-gate command (e.g. `bun test`), run by `agentic.ts gate` via `sh -c`. Required by `agentic-implement`: without it `gate` exits 1 |

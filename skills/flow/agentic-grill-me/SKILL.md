@@ -34,7 +34,7 @@ Call the Skill tool with "grilling" (no Skill tool → open `../grilling/SKILL.m
 
 Every focus. Recommended answer = the first rung of this ladder that fully works, smallest first: is it needed at all → already in this codebase → standard library or platform feature → an installed dependency → the minimum new work. Name the rungs you skipped in one line.
 
-- Lean on the solution, never on coverage: every affected flow, caller and user is covered: a fact is looked up (subagent), a decision is asked.
+- Lean on the solution, never on coverage: every affected flow, caller and user is covered: a fact is looked up by a subagent in the codebase, the work item files or `{knowledge.root}`, never the web, a decision is asked.
 - Options of equal size → the one correct on edge cases.
 - Never cut, on the frontier every round: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything the user asked for.
 - A known limit, or scope pushed to later → its own decision: the limit, and when to revisit.

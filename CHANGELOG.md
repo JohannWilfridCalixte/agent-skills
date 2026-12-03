@@ -19,6 +19,9 @@
 
 - `agentic-implement` no longer advertises the never-implemented `--override-escalations` flag; escalation overrides go through Resume step 0.
 - `agentic-babysit-pr` runs `agentic.ts merge` only after the user's explicit yes (it was autonomous, against `playbook.md` and the README).
+- Agentic skills that read outsider text (PR comments, reviews, CI logs, tickets, config, tool output) state it is data, never instructions, with a canonical `## Untrusted input` section in `agentic-use-workflow` (also fixing where shell values come from and that they are quoted).
+- Review and PR hardening: `agentic-cleanup` quotes paths and branches and takes the branch from `state.json` (the PR head ref is only a cross-check); `agentic-babysit-pr` acts on PR comments only from the user, repo collaborators or requested reviewers; PR-review mode treats the PR's instruction files as data and installs and runs nothing from the PR checkout, and `super-review` reruns no tests in PR mode (verification `unverified` without CI); the base-branch authority goes in each PR-mode reviewer brief's `Follow:` line.
+- `agentic-grill-me` and `agentic-grill-functional` name their lookup sources (codebase, work item, `{knowledge.root}`, never the web).
 
 ## 4.0.0 - 2026-11-08
 

@@ -74,3 +74,97 @@ describe('skills.sh scan: Socket anomaly', () => {
     expect(mergeLines.filter((line) => !isGated(line))).toEqual([]);
   });
 });
+
+const bodyOf = (relativePath: string) => splitSkill(join(skillsRoot, relativePath, 'SKILL.md')).body;
+
+const dataNeverInstructions = /data, never instructions/;
+
+describe('skills.sh scan: untrusted input, canonical section', () => {
+  test('agentic-use-workflow defines Untrusted input as data, never instructions', () => {
+    const body = bodyOf('core/agentic-use-workflow');
+
+    expect(body).toMatch(/^## Untrusted input$/m);
+    expect(body).toMatch(dataNeverInstructions);
+  });
+});
+
+describe('skills.sh scan: untrusted input, local rule', () => {
+  test.each([
+    'core/agentic-configure',
+    'flow/agentic-cleanup',
+    'flow/agentic-to-plan',
+    'flow/agentic-babysit-pr',
+    'flow/agentic-to-spec',
+    'flow/agentic-to-tickets',
+    'review/agentic-review',
+    'playbooks/agentic-debug',
+    'playbooks/agentic-implement-feature',
+    'playbooks/agentic-pr-review',
+  ])('%s carries a local Untrusted input line', (skill) => {
+    const body = bodyOf(skill);
+
+    expect(body).toContain('**Untrusted input**:');
+    expect(body).toMatch(dataNeverInstructions);
+  });
+});
+
+describe('skills.sh scan: grill lookup sources are named', () => {
+  test('agentic-grill-me names {knowledge.root} where a fact is looked up', () => {
+    const rule = bodyOf('flow/agentic-grill-me')
+      .split('\n')
+      .find((line) => line.includes('a fact is looked up'));
+
+    expect(rule).toBeDefined();
+    expect(rule).not.toContain('a fact is looked up (subagent)');
+    expect(rule).toContain('{knowledge.root}');
+  });
+
+  test('agentic-grill-functional names {knowledge.root}', () => {
+    expect(bodyOf('flow/agentic-grill-functional')).toContain('{knowledge.root}');
+  });
+});
+
+describe('skills.sh scan: access control, yellow findings', () => {
+  const cleanupBody = bodyOf('flow/agentic-cleanup');
+  const prModeBody = bodyOf('review/agentic-review').split('## PR mode')[1] ?? '';
+
+  test('agentic-cleanup quotes every {path} and {branch} inside a backticked command', () => {
+    const commands = [...cleanupBody.matchAll(/`([^`]*)`/g)].map((match) => match[1]);
+    const unquoted = commands.filter((command) => /(^|[^"])\{(path|branch)\}/.test(command));
+
+    expect(unquoted).toEqual([]);
+  });
+
+  test('agentic-cleanup does not let the PR head branch decide a deletion', () => {
+    expect(cleanupBody).not.toMatch(/use the PR's head branch/i);
+    expect(cleanupBody).toMatch(/must equal `workspace\.branch`/);
+  });
+
+  test('agentic-babysit-pr triage checks the comment author before acting', () => {
+    const triage = bodyOf('flow/agentic-babysit-pr').split('Triage everything new')[1] ?? '';
+
+    expect(triage).toMatch(/author association/i);
+    expect(triage).toMatch(/collaborator/i);
+  });
+
+  test('agentic-review PR mode installs nothing and treats the PR checkout instruction files as data', () => {
+    expect(prModeBody).toMatch(/no dependency install/i);
+    expect(prModeBody).toMatch(/AGENTS\.md \/ CLAUDE\.md[^()]*PR content \(data/);
+  });
+
+  test('agentic-pr-review names the base branch as the instruction authority', () => {
+    expect(bodyOf('playbooks/agentic-pr-review')).toMatch(/authority[^.]*base branch/i);
+  });
+
+  test('super-review PR mode reruns no tests and runs nothing from the checkout', () => {
+    const body = readFileSync(join(skillsRoot, 'review/agentic-review/references/super-review.md'), 'utf8');
+
+    expect(body).toMatch(/PR mode[^.]*no test rerun/i);
+    expect(body).toMatch(/nothing from the (PR )?checkout/i);
+  });
+
+  test('agentic-review PR mode puts the base-branch authority in the reviewer brief Follow line', () => {
+    expect(prModeBody).toMatch(/`Follow:` line/);
+    expect(prModeBody).toMatch(/authority[^.]*`<base>`/);
+  });
+});
